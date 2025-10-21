@@ -1,0 +1,203 @@
+{% extends "home/base.html" %}
+{% load static wagtailimages_tags %}
+
+{% block title %}Stories of Country — Injalak Arts Centre{% endblock %}
+
+{% block hero %}
+<!-- 🪶 Hero / Acknowledgement of Country -->
+<section id="home" class="hero"
+  style="
+    background-image: url('https://upload.wikimedia.org/wikipedia/commons/f/f1/Ubirr_rock_art_Arnhem_Land.jpg');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    min-height: 85vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    color: #fff;
+  ">
+  
+  <div style="
+    background: rgba(0, 0, 0, 0.55);
+    padding: 70px 20px;
+    border-radius: 8px;
+    max-width: 850px;
+    margin: auto;
+  ">
+    <h1 style="font-size: 2.6rem; text-transform: uppercase; margin-bottom: 15px;">
+      Acknowledgement of Country
+    </h1>
+    <p style="font-size: 1.1rem; line-height: 1.6; margin-bottom: 15px;">
+      We acknowledge the <strong>Traditional Custodians</strong> of the lands and waters across Australia,
+      and pay our respects to <strong>Elders past and present</strong>.
+    </p>
+    <p style="font-size: 1rem; line-height: 1.5; margin-bottom: 30px;">
+      Knowledge is carried through stories — of land, ancestors, seasons, and community.
+      This platform respectfully shares some of these stories through interactive and digital storytelling.
+    </p>
+    <div>
+      <a href="#story" class="btn-primary">Explore Stories</a>
+      <a href="#map" class="btn-primary">View Map</a>
+      <a href="#about" class="btn-primary">Learn More</a>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+
+{% block content %}
+<!-- 🎨 Stories of Country -->
+<section class="section" style="background:#faf7f3; padding:60px 20px;">
+  <h2 style="text-align:center;">Stories of Country</h2>
+  <p style="text-align:center; max-width:900px; margin:0 auto 40px;">
+    In Aboriginal culture, stories are not just tales — they are teachings. They explain how land was formed, why places
+    are significant, and how people belong to Country. The rock art at <strong>Mandilbareng (Mardbabay)</strong> in Western Arnhem
+    Land is part of a living cultural landscape connecting people, ancestors, animals, and seasons.  
+    Elders and families maintain and restore these places, ensuring that knowledge continues across generations.
+  </p>
+
+  <div class="flip-gallery">
+    <!-- 🪶 Before restoration -->
+    <div class="flip-card">
+      <div class="flip-inner">
+        <div class="flip-front">
+          <img src="{% static 'home/img/before-restoration.jpg' %}" alt="Before Restoration">
+          <p>Before digital restoration</p>
+        </div>
+        <div class="flip-back">
+          <h3>Before Digital Restoration</h3>
+          <p>
+            This rock art image shows the site before any digital restoration work was applied.  
+            The natural pigments had faded due to sun, moisture, and environmental exposure,  
+            but still hold deep cultural meaning passed down by local custodians of Country.
+          </p>
+        </div>
+      </div>
+    </div>
+
+<!-- 🎥 Vimeo video (non-flip) -->
+<div class="video-card">
+  <div class="video-wrapper">
+    <iframe
+      src="https://player.vimeo.com/video/520815170?h=a8f5fcef4f&title=0&byline=0&portrait=0"
+      frameborder="0"
+      allow="autoplay; fullscreen; picture-in-picture"
+      allowfullscreen
+      title="Restoration Video — 3D Imaging Process">
+    </iframe>
+  </div>
+  <p>Restoration video showing 3D imaging process</p>
+</div>
+
+    <!-- 🌄 After restoration -->
+    <div class="flip-card">
+      <div class="flip-inner">
+        <div class="flip-front">
+          <img src="{% static 'home/img/after-restoration.jpg' %}" alt="After Restoration">
+          <p>After digital restoration</p>
+        </div>
+        <div class="flip-back">
+          <h3>After Digital Restoration</h3>
+          <p>
+            The restored digital image enhances faded pigment and restores the composition’s  
+            original clarity. Through 3D mapping and restoration, the artwork’s cultural  
+            details are preserved for future generations and educational displays.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 🗺️ Interactive 2D Map -->
+<section id="map" class="section" style="padding: 60px 20px;">
+  <h2>Interactive 2D Map — Injalak Arts Centre</h2>
+  <p>
+    This 2D map highlights <strong>Injalak Arts Centre</strong> alongside
+    <strong>Darwin</strong> and <strong>Mandilbareng</strong>.
+    It helps visualise how these places connect to stories, language, and Country.
+  </p>
+
+  <div id="leaflet-map"
+       style="
+         height: 400px;
+         width: 100%;
+         border-radius: 12px;
+         box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+         margin: 25px auto;
+       ">
+  </div>
+
+  <p style="text-align: center; font-style: italic;">
+    Prototype 2D map connecting cultural sites to stories of Country.
+  </p>
+</section>
+
+
+<!-- 🌏 3D Community Map — Injalak Arts Centre -->
+<section id="three-demo" class="section" style="padding: 60px 20px;">
+  <h2>3D Community Map — Injalak Arts Centre, Gunbalanya</h2>
+  <p>
+    Explore the <strong>3D terrain</strong> of 
+    <em>Gunbalanya (Oenpelli)</em>, featuring 
+    <strong>Injalak Arts Centre</strong>, 
+    <strong>Injalak Hill</strong>, and 
+    <strong>Adjumarllarl Billabong</strong>.
+    This interactive 3D map was created locally using 
+    <strong>BabylonJS</strong> and 
+    <em>MapTiler</em> data to visualise Country in a respectful digital way.
+  </p>
+
+  <div id="map-container"
+       style="
+         position: relative;
+         width: 100%;
+         max-width: 1100px;
+         aspect-ratio: 16/9;
+         margin: 40px auto;
+         border-radius: 12px;
+         overflow: hidden;
+         box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+       ">
+    <iframe
+      id="map-frame"
+      src="{% static 'home/3d-map/index.html' %}"
+      title="3D Map — Injalak Arts Centre"
+      allowfullscreen
+      loading="lazy"
+      style="
+        width: 100%;
+        height: 100%;
+        border: none;
+        border-radius: 12px;
+        display: block;
+      ">
+    </iframe>
+  </div>
+
+  <p style="text-align:center; margin-top:1rem; font-style:italic; color:#555;">
+    3D terrain generated using <strong>BabylonJS</strong> — based on 
+    <a href="https://www.maptiler.com/" target="_blank" rel="noopener" style="color:#3498db;">MapTiler</a> and 
+    <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" style="color:#3498db;">OSM</a>.
+  </p>
+</section>
+
+<!-- 💬 About Section -->
+<section id="about" class="section" style="padding: 60px 20px;">
+  <h2>About This Project</h2>
+  <p>
+    <strong>Stories of Country</strong> is a student-led project at
+    <strong>Charles Darwin University</strong>. It explores how
+    <em>digital technologies</em> — including 3D visualisation,
+    maps, and multimedia — can support the respectful sharing of
+    Indigenous knowledge.
+  </p>
+  <p>
+    The project does not replace community storytelling.
+    It aims to create digital platforms that help Elders, artists, and families
+    pass knowledge to future generations through interactive design.
+  </p>
+</section>
+{% endblock %}

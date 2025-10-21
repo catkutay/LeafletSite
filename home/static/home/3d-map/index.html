@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <base href="/static/home/3d-map/">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gunbalanya 3D Terrain — Injalak Arts Centre</title>
+
+  <!-- BabylonJS -->
+  <script src="https://cdn.babylonjs.com/babylon.js"></script>
+  <script src="https://cdn.babylonjs.com/loaders/babylonjs.loaders.min.js"></script>
+
+  <style>
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background: #000;
+    }
+    #renderCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+    }
+    #attribution {
+      position: absolute;
+      bottom: 8px;
+      left: 12px;
+      font-size: 12px;
+      color: #ccc;
+      font-family: Arial, sans-serif;
+    }
+    #attribution a {
+      color: #ccc;
+      text-decoration: none;
+    }
+
+    /* 🚫 Hide any extra 3D-Mapper iframe (their promo embed) */
+    iframe[src*="3d-mapper.com"]:not([src*="embed"]) {
+      display: none !important;
+      visibility: hidden !important;
+      height: 0 !important;
+      width: 0 !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      border: 0 !important;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- 🎨 3D Canvas -->
+  <canvas id="renderCanvas"></canvas>
+
+  <!-- 🧾 Attribution -->
+  <div id="attribution">
+    © <a href="https://www.maptiler.com/" target="_blank">MapTiler</a> /
+    <a href="https://www.openstreetmap.org/copyright" target="_blank">OSM</a>
+  </div>
+
+  <script>
+    const canvas = document.getElementById("renderCanvas");
+    const engine = new BABYLON.Engine(canvas, true);
+    const scene = new BABYLON.Scene(engine);
+    scene.clearColor = new BABYLON.Color3(0, 0, 0);
+
+    // ☀️ Lighting
+    const sun = new BABYLON.DirectionalLight("sun", new BABYLON.Vector3(-0.5, -1, -0.5), scene);
+    sun.intensity = 1.1;
+    const ambient = new BABYLON.HemisphericLight("ambient", new BABYLON.Vector3(0, 1, 0), scene);
+    ambient.intensity = 0.8;
+
+    // 🎥 Camera
+    const camera = new BABYLON.ArcRotateCamera(
+      "camera",
+      BABYLON.Tools.ToRadians(260),
+      BABYLON.Tools.ToRadians(70),
+      480,
+      new BABYLON.Vector3(0, 25, 0),
+      scene
+    );
+    camera.attachControl(canvas, true);
+    camera.lowerRadiusLimit = 100;
+    camera.upperRadiusLimit = 700;
+
+    // 🌍 Terrain
+    const terrainMat = new BABYLON.StandardMaterial("terrainMat", scene);
+    terrainMat.diffuseTexture = new BABYLON.Texture("./terrainmap.png", scene);
+    terrainMat.diffuseTexture.level = 1.1;
+    terrainMat.specularColor = new BABYLON.Color3(0, 0, 0);
+    terrainMat.emissiveColor = new BABYLON.Color3(0.08, 0.08, 0.08);
+
+    const terrain = BABYLON.MeshBuilder.CreateGroundFromHeightMap(
+      "terrain",
+      "./heightmap.png",
+      { width: 400, height: 400, subdivisions: 200, minHeight: 0, maxHeight: 55 },
+      scene
+    );
+    terrain.material = terrainMat;
+
+    // 🌊 Water (Billabong area)
+    const waterMat = new BABYLON.StandardMaterial("waterMat", scene);
+    waterMat.diffuseColor = new BABYLON.Color3(0.25, 0.65, 0.55);
+    waterMat.alpha = 0.45;
+    const waterPlane = BABYLON.MeshBuilder.CreateGround("water", { width: 60, height: 50 }, scene);
+    waterPlane.position = new BABYLON.Vector3(-25, 1, 10);
+    waterPlane.material = waterMat;
+
+    // 🪵 Terrain edges
+    const edgeMat = new BABYLON.StandardMaterial("edgeMat", scene);
+    edgeMat.diffuseTexture = new BABYLON.Texture("./edges/ground_1.jpg", scene);
+    edgeMat.backFaceCulling = false;
+    const edgeBox = BABYLON.MeshBuilder.CreateBox("edges", { width: 400, depth: 400, height: 20 }, scene);
+    edgeBox.position.y = -10;
+    edgeBox.material = edgeMat;
+
+    // ✈️ 3D Models
+    const models = [
+      { file: "./_ELEMENTS/tent.glb", pos: [-50, 0, 20], scale: 3.2, rotY: Math.PI / 6 },
+      { file: "./_ELEMENTS/signpost.glb", pos: [0, 0, 0], scale: 3.8, rotY: Math.PI / 8 },
+      { file: "./_ELEMENTS/tree_07.glb", pos: [40, 0, 35], scale: 2.3 },
+      { file: "./_ELEMENTS/tree_09.glb", pos: [55, 0, -25], scale: 2.5 },
+      { file: "./_ELEMENTS/plane.glb", pos: [0, 100, 130], scale: 8, rotY: Math.PI / 4 }
+    ];
+
+    models.forEach(m => {
+      BABYLON.SceneLoader.ImportMesh("", "", m.file, scene, meshes => {
+        meshes.forEach(mesh => {
+          mesh.position = new BABYLON.Vector3(...m.pos);
+          mesh.scaling = new BABYLON.Vector3(m.scale, m.scale, m.scale);
+          if (m.rotY) mesh.rotation.y = m.rotY;
+        });
+      });
+    });
+
+    // 📍 High-resolution Labels
+    function createLabel(name, position) {
+      const plane = BABYLON.MeshBuilder.CreatePlane("label_" + name, { size: 24 }, scene);
+      plane.position = position;
+      plane.billboardMode = BABYLON.AbstractMesh.BILLBOARDMODE_ALL;
+
+      const texture = new BABYLON.DynamicTexture("dt_" + name, { width: 2048, height: 512 }, scene, true);
+      const ctx = texture.getContext();
+
+      ctx.fillStyle = "rgba(255,255,255,0.8)";
+      ctx.fillRect(0, 0, 2048, 512);
+      ctx.font = "bold 160px Arial";
+      ctx.fillStyle = "#c23616";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(name, 1024, 256);
+      texture.update();
+
+      const mat = new BABYLON.StandardMaterial("mat_" + name, scene);
+      mat.diffuseTexture = texture;
+      mat.emissiveColor = new BABYLON.Color3(1, 1, 1);
+      mat.specularColor = new BABYLON.Color3(0, 0, 0);
+      plane.material = mat;
+
+      const line = BABYLON.MeshBuilder.CreateLines("line_" + name, {
+        points: [new BABYLON.Vector3(position.x, position.y - 25, position.z), position]
+      }, scene);
+      line.color = new BABYLON.Color3(1, 1, 1);
+    }
+
+    // 🧭 Label positions
+    createLabel("Gunbalanya", new BABYLON.Vector3(0, 40, 0));
+    createLabel("Injalak Art Center", new BABYLON.Vector3(12, 40, 10));
+    createLabel("Adjumarllarl Billabong", new BABYLON.Vector3(-32, 38, 18));
+    createLabel("Injalak Hill Rock Art Site", new BABYLON.Vector3(38, 46, 25));
+
+    // 🔄 Smooth camera rotation
+    scene.registerBeforeRender(() => { camera.alpha += 0.00055; });
+
+    // 🚀 Run
+    engine.runRenderLoop(() => scene.render());
+    window.addEventListener("resize", () => engine.resize());
+  </script>
+</body>
+</html>
